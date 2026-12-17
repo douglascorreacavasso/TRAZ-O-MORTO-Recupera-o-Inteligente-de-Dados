@@ -14,3 +14,9 @@
 - NTFS inicial: MFT residente, fixup USA, nome Unicode, sem gravação na origem.
 - Tema Necromante, ícone disco/caveira/seta, decoração espectral discreta, vidro azul e ametista.
 - Três testes adicionais de NTFS; CI desta versão pendente.
+
+## 0.1.0-alpha.4 — rodada 04
+- Alpha.3 CI aprovada Windows/Linux (11 testes e smoke gráfico).
+- exFAT experimental: raiz, boot checksum, entry-set checksum, bitmap livre e stream contíguo.
+- Falhas de leitura bloqueiam recuperação e nova varredura profunda até reiniciar a análise.
+- Quatro novos testes exFAT e teste de fluxo Qt com três capturas reais da fixture. Nova CI pendente.
