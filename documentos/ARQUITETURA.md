@@ -34,3 +34,6 @@ CI anterior aprovada nos dois sistemas: run 50053083347. NTFS inicial usa BPB, p
 
 ## Rodada 04 — alpha.4
 CI alpha.3 aprovada nos dois sistemas, run 50090106298. exFAT limitado a uma FAT, volume isolado, raiz, cadeia de metadados limitada, boot checksum, bitmap de alocação e conjunto de entradas apagadas com checksum reconstruído. Apenas stream contíguo completamente inicializado, até 32 MiB, clusters livres; nome Unicode, sem reconstrução fragmentada. Referência técnica: https://learn.microsoft.com/windows/win32/fileio/exfat-specification . Quatro testes sintéticos (apagado, ocupado, checksum ruim, ativo). Segurança UI: falha bloqueia ações até nova análise. CI inclui teste de abrir imagem, varrer, aprofundar, deduplicar, recuperar e conferir bytes, além de capturas reais offscreen. Não equivale a homologação visual Windows com composição de desktop. Nenhum motor externo integrado; sem instalador; sem testes de mídia física. Mantido tema Necromante.
+
+## Rodada 05
+Alpha.4 aprovada Windows/Linux, incluindo fluxo gráfico e capturas (50114019003). Adaptador opcional TSK fls/icat via CLI, somente imagens regulares, exportação exclusiva .bin e SHA-256. Testes simulados; sem execução real do motor ou integração UI comprovada. Limites monitorados, não isolamento de segurança. Versão alpha.4 preservada até validação.
