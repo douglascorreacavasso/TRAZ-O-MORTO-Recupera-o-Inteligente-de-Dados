@@ -1,7 +1,7 @@
 {
   "nome": "TRAZ DE VOLTA",
   "identidade_repositorio": "TRAZ O MORTO",
-  "versao": "0.1.0-alpha.1",
+  "versao": "0.1.0-alpha.2",
   "modalidade": "desktop-local",
   "plataformas_alvo": [
     "Windows x64"

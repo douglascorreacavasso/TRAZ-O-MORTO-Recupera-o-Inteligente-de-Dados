@@ -1,5 +1,5 @@
 """Read-only acquisition and bounded contiguous carving. No repair of source."""
-import os, struct, zlib, hashlib, io, stat
+import os, struct, zlib, hashlib, io, stat, re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +16,8 @@ class Candidate:
     kind: str
     sha256: str
     validation: str
+    name: str = ""
+    engine: str = "Assinatura"
 
 class Source:
     def __init__(self, path, volume=False):
@@ -130,7 +132,12 @@ def recover(src, candidate, directory):
     data=src.read(candidate.offset,candidate.length)
     if hashlib.sha256(data).hexdigest()!=candidate.sha256:
         raise ValueError("Fonte mudou desde a varredura.")
-    path=target / ("TOM_%016x_%s.%s" % (candidate.offset,candidate.sha256[:8],candidate.kind.lower().replace("jpeg","jpg")))
+    ext=candidate.kind.lower().replace("jpeg","jpg")
+    if not re.fullmatch(r"[a-z0-9]{1,8}",ext): ext="bin"
+    # Never create executable/script extensions from untrusted deleted metadata.
+    if ext not in {"png","jpg","pdf","doc","docx","xls","xlsx","ppt","pptx","txt","csv","zip","mp3","wav","mp4","mov","gif","bmp","tif","dat","bin"}: ext="bin"
+    label=re.sub(r"[^A-Za-z0-9_-]","_",Path(candidate.name).stem)[:40] if candidate.name else "arquivo"
+    path=target / ("TOM_%016x_%s_%s.%s" % (candidate.offset,candidate.sha256[:8],label,ext))
     # Exclusive creation; never overwrite an existing file.
     with path.open("xb") as out:
         try:
