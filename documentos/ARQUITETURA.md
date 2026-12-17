@@ -1,0 +1,27 @@
+# TOM — arquitetura viva, revisão 1 (17/12/2026)
+
+## Direção de produto
+TRAZ DE VOLTA (nome provisório de apresentação), repositório TRAZ O MORTO. Aplicativo desktop Windows x64. Referência funcional Recuva: unidade → varredura → lista → seleção → recuperar. Nenhuma bancada técnica na abertura. Ferramentas aparecem apenas quando há contexto: sem achados, oferecer escavação; achados parciais, oferecer reparação; achados válidos, oferecer recuperação. Sem copiar marcas, assets ou código proprietário.
+Abyss Blue: vidro real por superfície translúcida, azul-marinho #091a30, ciano #47d8ff, destaque #166add, ícone de disco e seta original. Efeitos discretos; modo opaco e contraste/teclado/navegação a homologar. Não mostrar simulações como leitura real.
+
+## Núcleo e limites atuais
+UI PySide6 → worker cancelável → fonte somente leitura → carving PNG/JPEG → validação → lista → exportação exclusiva com rechecagem SHA-256. Imagem regular ou unidade Windows experimental. Bloqueio do disco físico do sistema e do destino físico coincidente. Falhas de leitura interrompem; nenhum retry agressivo. Não há reparação, preview nem integração externa nesta rodada. Acesso direto precisa validação independente em Windows real, com mídia descartável. Sem garantia de recuperação de SSD/TRIM, dados sobrescritos ou mídia física danificada.
+A recuperação de PNG/JPEG nesta versão é contígua, limitada a 32 MiB e 2.000 resultados. Não recupera nome/caminho original. Decodificação não prova igualdade com original. UI mostra somente dados observados. Nenhuma escrita na origem pelo motor; sistema operacional pode escrever em discos montados, portanto priorizar imagens offline e mídia protegida.
+
+## Arquitetura evolutiva
+Guardian (proteção, identificação física, permissões), Disk/Clone (imagens, mapas de leitura), Partition/FileSystem (metadados), Undelete/DeepScan (recuperação rápida e carving), Fragment (hipóteses), Fusion (proveniência, offsets, hashes e deduplicação), Verify (validadores), Restore (reparo em cópia), Pattern/MicroPattern/Mimic (investigação), Learning (experimentos versionados), Report (evidências). Adaptadores versionados: capacidades, plataforma, licença, hash, timeout, cancelamento, limites, proveniência, métricas e testes. Worker isolado e sem rede por padrão para cada motor externo. SQLite local para sessões; arquivos fora do banco. Operações de reparo só em cópias. Recuperado, reparado, reconstruído e regenerado são estados distintos.
+
+## Catálogo externo: 69 candidatos do planejamento (não auditados nem integrados)
+Núcleo: TestDisk, PhotoRec, QPhotoRec, The Sleuth Kit, Autopsy, Ghost Recover, Halim Recovery, SectorForge, NTFSTool, Digler, OpenSuperClone, GNU ddrescue.
+Alternativas: OpenRecover, FileHound, FileRecoveryTool, RecovMe, BitBroom Rescue, Recovery Qt, SectorRec, FreePartition, Reclaim, WinFR Pro, Open Recovr, LostFiles, Salvage, Bulkhead, NullVeil, BreadCrumb, Kokino Forensic Toolkit, Recovery Rust.
+Sistemas: NTFS-3G/ntfsundelete, NTFSRecover, MFT Rescue, ExtUndelete, ExtUndelete NG, Ext4Magic, FatCat, XFS Undelete, APFS Excavate, Synology BTRFS Undelete, Invweb DiskRecovery, Modern Linux Recovery Tool, HDDLive OSC.
+Carving: Foremost, Scalpel, Magic Rescue, RecoverJPEG, SDRescue, Forsmost.
+Complementos: FFmpeg, Untrunc, MediaCarve, FQLite, SQLRecover, SQLite Salvager, LibEWF, LibFSNTFS, LibFSAPFS, LibVShadow, LibBDE, Smartmontools, NVMe-CLI, QPDF, LibArchive, ExifTool, libmagic, Kaitai Struct, OpenCV, Tesseract. Validar identidade dos projetos, manutenção, licença e plataformas antes de incorporar; eliminar redundâncias e falsos candidatos. Primeiro motor externo alvo: PhotoRec em imagem; depois Sleuth Kit e TestDisk em modo análise sem escrita.
+
+## Projetos próprios (30 referências)
+MRC/MCRF: padrões binários e microestruturas; Fábricas de Regras/Receitas/Fórmulas/Metacognição: hipóteses, receitas e avaliação; RIP Studio/RIP: fluxos e UX; Pesquisador: pesquisa de formatos; CIS/FOTON/OTA/OCROTA/VOTRA: análise visual e restauração marcada; ORFEU/VID&A/BAIXAR VÍDEOS: audiovisual; ESCRIBA: OCR; NexSQL: interpretação; Infinity/BIM/HIP/NERAEL: assistência e hipóteses (HIP planejado); CAIN Lab/Autotelic: experimentos; CMP: integrações autorizadas; PLAYER/Studio Games/S3D: recursos 3D; GRAVA TELA: evidências. Nenhuma integração operacional ainda. Experiências aprovadas e anonimizadas/sintéticas retornam a seus repositórios mediante revisão; conteúdo pessoal nunca é publicado.
+
+## Plano por etapas
+1. Fundação segura e minimalista (candidata atual). 2. Metadados NTFS/FAT/exFAT, nomes e caminhos. 3. PhotoRec, TSK, TestDisk, fusão e checkpoints. 4. Clonagem e diagnóstico, partições, RAID, imagens forenses. 5. Outros sistemas de arquivos/motores auditados. 6. MRC/MCRF e fragmentação. 7. Laboratórios contextuais de mídia e documentos. 8. Regras, receitas e aprendizagem. 9. Otimização, acessibilidade, transparência profissional e preview isolado. 10. Homologação, distribuição EXE única com atualização/reparo/rollback e modo portátil.
+Critérios: zero escrita não autorizada, hash original quando disponível, falsos positivos, ganho exclusivo, velocidade, consumo, cancelamento, retomada, instalação limpa. Testes sintéticos, CI Windows/Linux, teste físico independente e comparação Recuva/PhotoRec. Nenhuma conclusão presumida.
+Protocolo universal e PTSA no DOCUMENTA-O-BASE. Página index é vitrine desktop, não app web. Licença própria pendente; não distribuir componentes de terceiros sem revisão.
