@@ -5,6 +5,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QComboBox,QFileDialog,QProgressBar,QTableWidget,QTableWidgetItem,QHeaderView,QMessageBox,QAbstractItemView,QLineEdit,QFrame)
 from .core import Source,scan,recover
 from .fat import quick_scan
+from .ntfs import quick_scan as ntfs_scan
+from .theme import STYLE
 
 ROOT=Path(__file__).resolve().parent.parent
 class Worker(QThread):
@@ -18,6 +20,11 @@ class Worker(QThread):
                     progress=lambda a,b:self.progress.emit(int(100*a/max(1,b)))
                     if not self.deep:
                         result,count=quick_scan(src,self.item.emit,progress,self.stop.is_set)
+                        if result=="unsupported":
+                            result,count=ntfs_scan(src,self.item.emit,progress,self.stop.is_set)
+                            if result!="unsupported":
+                                self.status.emit({"partial":f"NTFS: {count} candidato(s) residente(s); busca parcial na MFT.","cancelled":"Varredura interrompida","limit":"Limite de candidatos atingido"}[result])
+                                return
                         if result!="unsupported":
                             self.status.emit({"complete":f"Varredura FAT: {count} candidato(s). Aprofunde se necessário.","cancelled":"Varredura interrompida","limit":"Limite de candidatos atingido"}[result])
                             return
@@ -42,7 +49,7 @@ class Window(QWidget):
         outer=QVBoxLayout(self);outer.setContentsMargins(12,12,12,12)
         frame=QFrame();frame.setObjectName("glass");outer.addWidget(frame);main=QVBoxLayout(frame);main.setContentsMargins(20,16,20,18);main.setSpacing(13)
         title=QHBoxLayout(); logo=QLabel();logo.setPixmap(self.windowIcon().pixmap(42,42));title.addWidget(logo)
-        name=QLabel("TRAZ DE VOLTA");name.setObjectName("title");title.addWidget(name);title.addStretch()
+        name=QLabel("TRAZ DE VOLTA");name.setObjectName("title");title.addWidget(name);mark=QLabel("✦  NECROMANTE");mark.setObjectName("mark");title.addWidget(mark);title.addStretch()
         minimize=QPushButton("—");minimize.clicked.connect(self.showMinimized);close=QPushButton("×");close.clicked.connect(self.close);title.addWidget(minimize);title.addWidget(close);main.addLayout(title)
         subtitle=QLabel("Escolha o disco e faça a varredura.");main.addWidget(subtitle)
         bar=QHBoxLayout();self.drives=QComboBox();self.drives.addItem("Selecione uma unidade…",None)
@@ -52,15 +59,15 @@ class Window(QWidget):
         self.drives.currentIndexChanged.connect(self.choose_drive)
         bar.addWidget(self.drives,2);self.image=QPushButton("Abrir imagem de disco");self.image.clicked.connect(self.choose_image);bar.addWidget(self.image)
         self.start=QPushButton("Fazer varredura");self.start.setObjectName("primary");self.start.clicked.connect(self.start_scan);self.start.setEnabled(False);bar.addWidget(self.start);main.addLayout(bar)
-        self.status=QLabel("Somente leitura • FAT16/32 (raiz) e PNG/JPEG • Alpha experimental");self.status.setWordWrap(True);main.addWidget(self.status)
+        self.status=QLabel("Somente leitura • FAT16/32, NTFS residente e PNG/JPEG • Alpha");self.status.setWordWrap(True);main.addWidget(self.status)
         self.search=QLineEdit();self.search.setPlaceholderText("Filtrar resultados por tipo, nome gerado ou posição");self.search.textChanged.connect(self.filter);main.addWidget(self.search);self.search.hide()
         self.table=QTableWidget(0,5);self.table.setHorizontalHeaderLabels(["Arquivo","Tipo","Tamanho","Posição","Validação"]);self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers);self.table.itemSelectionChanged.connect(self.selection);main.addWidget(self.table,1);self.table.hide()
-        self.empty=QLabel("◉\nNenhuma varredura iniciada");self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter);self.empty.setObjectName("empty");main.addWidget(self.empty,1)
+        self.empty=QLabel("✧     ◉     ✧\nNenhuma varredura iniciada");self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter);self.empty.setObjectName("empty");main.addWidget(self.empty,1)
         self.progress=QProgressBar();self.progress.hide();main.addWidget(self.progress)
         actions=QHBoxLayout();self.cancel=QPushButton("Cancelar");self.cancel.clicked.connect(self.stop);self.cancel.hide();actions.addWidget(self.cancel)
         self.more=QPushButton("Varredura profunda");self.more.clicked.connect(self.tools);self.more.hide();actions.addWidget(self.more);actions.addStretch()
         self.save=QPushButton("Recuperar selecionados");self.save.setObjectName("primary");self.save.clicked.connect(self.save_files);self.save.hide();self.save.setEnabled(False);actions.addWidget(self.save);main.addLayout(actions)
-        self.setStyleSheet("""QWidget {color:#eaf5ff;font: 14px 'Segoe UI';} QFrame#glass{background:rgba(9,26,48,193);border:1px solid #5088bd;border-radius:20px;} QLabel#title{font-size:22px;font-weight:700;color:#d9f5ff;} QLabel#empty{font-size:20px;color:#90b4d8;} QPushButton,QComboBox,QLineEdit{background:rgba(35,75,116,225);border:1px solid #416e9d;border-radius:9px;padding:9px;} QPushButton:hover{background:#315f90;} QPushButton:disabled{color:#728ba4;background:#16293d;} QPushButton#primary{background:#166add;border-color:#55b5ff;font-weight:600;} QPushButton#primary:disabled{background:#18364f;color:#91a7ba;} QTableWidget{background:rgba(10,28,49,235);gridline-color:#25405c;border:1px solid #31577a;selection-background-color:#1e5792;} QHeaderView::section{background:#142f51;color:#def2ff;padding:7px;border:0;} QProgressBar{background:#14283e;border:1px solid #31577a;border-radius:6px;text-align:center;} QProgressBar::chunk{background:#1e9dff;border-radius:5px;} """)
+        self.setStyleSheet(STYLE)
     def mousePressEvent(self,e):
         if e.button()==Qt.MouseButton.LeftButton and e.position().y()<82:
             if self.windowHandle():self.windowHandle().startSystemMove()

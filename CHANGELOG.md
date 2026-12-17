@@ -8,3 +8,9 @@
 - FAT16/32 raiz, hipóteses contíguas, verificação de cópias FAT e nome parcial.
 - Varredura profunda contextual preserva resultados, deduplicação por offset/tamanho/hash.
 - Corrige dependência EGL ausente no CI Ubuntu da alpha.1; nova execução pendente.
+
+## 0.1.0-alpha.3 — rodada 03
+- CI alpha.2 aprovada Windows e Linux (8 testes de núcleo + inicialização gráfica).
+- NTFS inicial: MFT residente, fixup USA, nome Unicode, sem gravação na origem.
+- Tema Necromante, ícone disco/caveira/seta, decoração espectral discreta, vidro azul e ametista.
+- Três testes adicionais de NTFS; CI desta versão pendente.
