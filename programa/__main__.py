@@ -8,14 +8,20 @@ from .fat import quick_scan
 from .ntfs import quick_scan as ntfs_scan
 from .exfat import quick_scan as exfat_scan
 from .theme import STYLE
+from . import tsk
 
 ROOT=Path(__file__).resolve().parent.parent
 class Worker(QThread):
     item=Signal(object); progress=Signal(int); status=Signal(str); failed=Signal(str)
-    def __init__(self,source,volume,candidates=None,destination=None,deep=False):
-        super().__init__(); self.source=source;self.volume=volume;self.candidates=candidates;self.destination=destination;self.stop=threading.Event();self.deep=deep
+    def __init__(self,source,volume,candidates=None,destination=None,deep=False,external=False):
+        super().__init__(); self.source=source;self.volume=volume;self.candidates=candidates;self.destination=destination;self.stop=threading.Event();self.deep=deep;self.external=external
     def run(self):
         try:
+            if self.external:
+                if self.volume:raise ValueError("TSK aceita somente imagens regulares")
+                stats=tsk.scan(self.source,self.item.emit,lambda a,b:self.progress.emit(int(100*a/max(1,b))),self.stop.is_set)
+                self.status.emit(f"TSK: {stats['count']} candidato(s), {stats['errors']} extração(ões) indisponível(is)" + ("; limite atingido." if stats['limited'] else "."))
+                return
             with Source(self.source,self.volume) as src:
                 if self.candidates is None:
                     progress=lambda a,b:self.progress.emit(int(100*a/max(1,b)))
@@ -31,9 +37,14 @@ class Worker(QThread):
                     ok=0
                     for n,c in enumerate(self.candidates):
                         if self.stop.is_set(): break
-                        recover(src,c,self.destination);ok+=1
+                        if isinstance(c,tsk.TSKCandidate):
+                            if self.volume:raise ValueError("TSK aceita somente imagens regulares")
+                            tsk.recover(self.source,c,self.destination,self.stop.is_set)
+                        else:recover(src,c,self.destination)
+                        ok+=1
                         self.progress.emit(int(100*(n+1)/len(self.candidates)))
                     self.status.emit(f"{ok} arquivo(s) salvo(s), sem sobrescrita.")
+        except tsk.Cancelled: self.status.emit("Operação TSK cancelada")
         except Exception as e: self.failed.emit(str(e))
 
 class Window(QWidget):
@@ -48,7 +59,7 @@ class Window(QWidget):
         title=QHBoxLayout(); logo=QLabel();logo.setPixmap(self.windowIcon().pixmap(42,42));title.addWidget(logo)
         name=QLabel("TRAZ DE VOLTA");name.setObjectName("title");title.addWidget(name);mark=QLabel("✦  NECROMANTE");mark.setObjectName("mark");title.addWidget(mark);title.addStretch()
         minimize=QPushButton("—");minimize.clicked.connect(self.showMinimized);close=QPushButton("×");close.clicked.connect(self.close);title.addWidget(minimize);title.addWidget(close);main.addLayout(title)
-        subtitle=QLabel("Escolha o disco e faça a varredura.");main.addWidget(subtitle)
+        self.subtitle=QLabel("Escolha o disco e faça a varredura.");main.addWidget(self.subtitle)
         bar=QHBoxLayout();self.drives=QComboBox();self.drives.addItem("Selecione uma unidade…",None)
         if os.name=="nt":
             from .windows import volumes
@@ -62,7 +73,8 @@ class Window(QWidget):
         self.empty=QLabel("✧     ◉     ✧\nNenhuma varredura iniciada");self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter);self.empty.setObjectName("empty");main.addWidget(self.empty,1)
         self.progress=QProgressBar();self.progress.hide();main.addWidget(self.progress)
         actions=QHBoxLayout();self.cancel=QPushButton("Cancelar");self.cancel.clicked.connect(self.stop);self.cancel.hide();actions.addWidget(self.cancel)
-        self.more=QPushButton("Varredura profunda");self.more.clicked.connect(self.tools);self.more.hide();actions.addWidget(self.more);actions.addStretch()
+        self.more=QPushButton("Varredura profunda");self.more.clicked.connect(self.tools);self.more.hide();actions.addWidget(self.more)
+        self.external=QPushButton("Investigar com TSK");self.external.clicked.connect(self.external_scan);self.external.hide();actions.addWidget(self.external);actions.addStretch()
         self.save=QPushButton("Recuperar selecionados");self.save.setObjectName("primary");self.save.clicked.connect(self.save_files);self.save.hide();self.save.setEnabled(False);actions.addWidget(self.save);main.addLayout(actions)
         self.setStyleSheet(STYLE)
     def mousePressEvent(self,e):
@@ -71,33 +83,38 @@ class Window(QWidget):
         super().mousePressEvent(e)
     def choose_drive(self):
         v=self.drives.currentData();self.source=(v,True) if v else None;self.selected_image=None;self.start.setEnabled(bool(v) and not self.worker)
-        self.reset_results()
+        self.reset_results();self.subtitle.setText("Unidade: "+v if v else "Escolha o disco e faça a varredura.")
     def choose_image(self):
         p,_=QFileDialog.getOpenFileName(self,"Escolha uma imagem de disco","","Imagens (*.img *.dd *.raw *.bin);;Todos (*)")
         if p:
-            self.drives.setCurrentIndex(0);self.source=(p,False);self.selected_image=p;self.start.setEnabled(True);self.reset_results();self.status.setText("Imagem selecionada: "+Path(p).name)
+            self.drives.setCurrentIndex(0);self.source=(p,False);self.selected_image=p;self.start.setEnabled(True);self.reset_results();self.status.setText("Imagem selecionada: "+Path(p).name);self.subtitle.setText("Imagem: "+Path(p).name)
     def reset_results(self):
-        self.rows.clear();self.keys.clear();self.table.setRowCount(0);self.table.hide();self.search.hide();self.save.hide();self.more.hide();self.empty.show();self.progress.hide();self.search.clear();self.scan_failed=False
+        self.rows.clear();self.keys.clear();self.table.setRowCount(0);self.table.hide();self.search.hide();self.save.hide();self.more.hide();self.external.hide();self.empty.show();self.progress.hide();self.search.clear();self.scan_failed=False
     def start_scan(self):
         if not self.source or self.worker:return
         if self.source[1] and QMessageBox.question(self,"Leitura experimental","Use somente mídia autorizada e saudável. Discos com falha física devem ser clonados antes. A unidade do sistema está bloqueada. Prosseguir?")!=QMessageBox.StandardButton.Yes:return
         self.reset_results();self.empty.hide();self.table.show();self.search.show();self.progress.show();self.progress.setValue(0);self.status.setText("Varrendo em somente leitura…")
         self.launch(Worker(*self.source))
     def launch(self,w):
-        self.scan_failed=False;self.worker=w;self.drives.setEnabled(False);self.image.setEnabled(False);self.start.setEnabled(False);self.save.setEnabled(False);self.cancel.show();self.cancel.setEnabled(True);self.more.setEnabled(False)
+        self.scan_failed=False;self.worker=w;self.drives.setEnabled(False);self.image.setEnabled(False);self.start.setEnabled(False);self.save.setEnabled(False);self.cancel.show();self.cancel.setEnabled(True);self.more.setEnabled(False);self.external.setEnabled(False)
         w.item.connect(self.add);w.progress.connect(self.progress.setValue);w.status.connect(self.status.setText);w.failed.connect(self.error);w.finished.connect(self.done);w.start()
     def error(self,s): self.scan_failed=True;self.status.setText("Interrompido: "+s)
     def stop(self):
         if self.worker:self.worker.stop.set();self.cancel.setEnabled(False)
     def done(self):
-        self.worker=None;self.drives.setEnabled(True);self.image.setEnabled(True);self.start.setEnabled(bool(self.source));self.cancel.hide();self.more.setVisible(not self.scan_failed);self.more.setEnabled(not self.scan_failed);self.save.setVisible(bool(self.rows));self.selection()
+        self.worker=None;self.drives.setEnabled(True);self.image.setEnabled(True);self.start.setEnabled(bool(self.source));self.cancel.hide();self.more.setVisible(not self.scan_failed);self.more.setEnabled(not self.scan_failed);self.save.setVisible(bool(self.rows))
+        self.external.setVisible(bool(self.source and not self.source[1]))
+        self.external.setEnabled(bool(self.source and not self.source[1]))
+        self.selection()
     def add(self,c):
-        key=(c.offset,c.length,c.sha256)
+        key=("TSK",c.inode,c.sha256) if isinstance(c,tsk.TSKCandidate) else (c.offset,c.length,c.sha256)
         if key in self.keys:return
         if len(self.rows)>=4000:return
         self.keys.add(key);r=len(self.rows);self.rows.append(c);self.table.insertRow(r)
-        for col,val in enumerate([c.name or f"TOM_{c.offset:016x}.{c.kind.lower()}",c.kind+" · "+c.engine,f"{c.length:,} bytes",f"0x{c.offset:X}",c.validation]):
-            self.table.setItem(r,col,QTableWidgetItem(val))
+        position=f"inode {c.inode}" if isinstance(c,tsk.TSKCandidate) else f"0x{c.offset:X}"
+        name=c.name or (f"TSK_{c.inode}.bin" if isinstance(c,tsk.TSKCandidate) else f"TOM_{c.offset:016x}.{c.kind.lower()}")
+        for col,val in enumerate([name,c.kind+" · "+c.engine,f"{c.length:,} bytes",position,c.validation]):
+            cell=QTableWidgetItem(val);cell.setToolTip(val);self.table.setItem(r,col,cell)
         self.table.setRowHidden(r,not any(self.search.text().lower() in self.table.item(r,col).text().lower() for col in range(5)))
     def filter(self,*args):
         s=self.search.text().lower()
@@ -118,6 +135,14 @@ class Window(QWidget):
         self.progress.show();self.progress.setValue(0)
         self.status.setText("Investigando assinaturas PNG/JPEG; resultados anteriores preservados…")
         self.launch(Worker(*self.source,deep=True))
+    def external_scan(self):
+        if self.worker or not self.source or self.source[1]:return
+        if not tsk.available():
+            QMessageBox.information(self,"The Sleuth Kit","Instale fls e icat oficiais no PATH. A recuperação nativa continua disponível.")
+            return
+        self.progress.show();self.progress.setValue(0)
+        self.status.setText("Investigando entradas apagadas com The Sleuth Kit…")
+        self.launch(Worker(*self.source,external=True))
     def closeEvent(self,e):
         if self.worker:self.stop();e.ignore();self.status.setText("Cancelando; feche após a operação terminar.")
         else:e.accept()

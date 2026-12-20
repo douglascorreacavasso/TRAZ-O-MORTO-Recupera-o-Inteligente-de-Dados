@@ -20,3 +20,9 @@
 - exFAT experimental: raiz, boot checksum, entry-set checksum, bitmap livre e stream contíguo.
 - Falhas de leitura bloqueiam recuperação e nova varredura profunda até reiniciar a análise.
 - Quatro novos testes exFAT e teste de fluxo Qt com três capturas reais da fixture. Nova CI pendente.
+
+## 0.1.0-alpha.5 — candidata, 19/12/2026
+- Integração TSK opcional no fluxo Qt, com proveniência de inode, hash, limite de sondagens, cancelamento e exportação segura em .bin.
+- Mantém os quatro motores anteriores e o CLI TSK, rejeita metadados de inode inválidos, extração alterada e sobrescrita.
+- 23 testes de núcleo, dois fluxos Qt locais aprovados (TSK simulado). CI Linux com teste TSK real de exclusão e recuperação FAT16; Windows com regressão e TSK simulado. Resultados remotos pendentes.
+- Sem instalador, sem homologação física.
