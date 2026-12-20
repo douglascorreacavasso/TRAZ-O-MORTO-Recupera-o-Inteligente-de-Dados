@@ -47,6 +47,7 @@ def main():
                 assert sha in found, f"{name} missing; recovered={list(found)}; console={report['console'][-1200:]}"
                 assert cgsecurity.file_hash(pr.parent/found[sha]["file"])==sha
                 print(f"PhotoRec real: {name} bytes={size} sha256={sha}")
+            assert {c.sha256 for c in w.rows if c.engine=="PhotoRec"} >= {sha for _,_,sha in inputs}
             assert w.grab().save(str(out/"08-photorec-real.png"))
             w.cg_test.trigger();wait(app,w)
             assert not w.scan_failed,w.status.text()

@@ -4,6 +4,7 @@ Never pass a physical medium or the original path to TestDisk/PhotoRec.
 Bounds are monitored, not an OS sandbox. Run trusted local binaries only.
 """
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 import argparse
 import hashlib
@@ -30,6 +31,17 @@ TOOLS = {"photorec": ("photorec", "photorec_win.exe"),
          "testdisk": ("testdisk", "testdisk_win.exe")}
 # Deliberately narrow: this first increment only carves and validates PNG/JPEG.
 PHOTO_COMMAND = "partition_none,fileopt,everything,disable,jpg,enable,png,enable,wholespace,search"
+
+
+@dataclass(frozen=True)
+class Exported:
+    name: str
+    kind: str
+    length: int
+    sha256: str
+    path: str
+    engine: str = "PhotoRec"
+    validation: str = "Exportado · imagem decodificada; original não comprovado"
 
 
 def executable(engine):

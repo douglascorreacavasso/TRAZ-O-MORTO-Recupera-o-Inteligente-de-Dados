@@ -20,6 +20,8 @@ class Worker(QThread):
             if self.cg_engine:
                 if self.volume:raise ValueError("Motor externo aceita somente imagens regulares")
                 result=cgsecurity.execute(self.cg_engine,self.source,self.destination,self.stop.is_set,self.progress.emit)
+                for f in result["files"]:
+                    self.item.emit(cgsecurity.Exported(f["file"],f["kind"],f["bytes"],f["sha256"],str(Path(result["path"])/f["file"])))
                 label="PhotoRec" if self.cg_engine=="photorec" else "TestDisk"
                 self.status.emit(f"{label}: {result['count']} arquivo(s) exportado(s). Relatório: {result['path']}/relatorio.json")
                 return
@@ -121,24 +123,24 @@ class Window(QWidget):
         self.cg.setVisible(bool(self.source and not self.source[1]));self.cg.setEnabled(bool(self.source and not self.source[1]))
         self.selection()
     def add(self,c):
-        key=("TSK",c.inode,c.sha256) if isinstance(c,tsk.TSKCandidate) else (c.offset,c.length,c.sha256)
+        key=("PhotoRec",c.sha256) if isinstance(c,cgsecurity.Exported) else (("TSK",c.inode,c.sha256) if isinstance(c,tsk.TSKCandidate) else (c.offset,c.length,c.sha256))
         if key in self.keys:return
         if len(self.rows)>=4000:return
         self.keys.add(key);r=len(self.rows);self.rows.append(c);self.table.insertRow(r)
-        position=f"inode {c.inode}" if isinstance(c,tsk.TSKCandidate) else f"0x{c.offset:X}"
+        position="Exportado" if isinstance(c,cgsecurity.Exported) else (f"inode {c.inode}" if isinstance(c,tsk.TSKCandidate) else f"0x{c.offset:X}")
         name=c.name or (f"TSK_{c.inode}.bin" if isinstance(c,tsk.TSKCandidate) else f"TOM_{c.offset:016x}.{c.kind.lower()}")
         for col,val in enumerate([name,c.kind+" · "+c.engine,f"{c.length:,} bytes",position,c.validation]):
-            cell=QTableWidgetItem(val);cell.setToolTip(val);self.table.setItem(r,col,cell)
+            cell=QTableWidgetItem(val);cell.setToolTip(c.path if isinstance(c,cgsecurity.Exported) and col==0 else val);self.table.setItem(r,col,cell)
         self.table.setRowHidden(r,not any(self.search.text().lower() in self.table.item(r,col).text().lower() for col in range(5)))
     def filter(self,*args):
         s=self.search.text().lower()
         for r in range(self.table.rowCount()):
             self.table.setRowHidden(r,not any(s in self.table.item(r,c).text().lower() for c in range(5)))
         self.selection()
-    def selection(self):self.save.setEnabled(not self.worker and not self.scan_failed and any(not self.table.isRowHidden(i.row()) for i in self.table.selectionModel().selectedRows()))
+    def selection(self):self.save.setEnabled(not self.worker and not self.scan_failed and any(not self.table.isRowHidden(i.row()) and not isinstance(self.rows[i.row()],cgsecurity.Exported) for i in self.table.selectionModel().selectedRows()))
     def save_files(self):
         if self.worker or not self.source or self.scan_failed:return
-        selected=[self.rows[i.row()] for i in self.table.selectionModel().selectedRows() if not self.table.isRowHidden(i.row())]
+        selected=[self.rows[i.row()] for i in self.table.selectionModel().selectedRows() if not self.table.isRowHidden(i.row()) and not isinstance(self.rows[i.row()],cgsecurity.Exported)]
         if not selected:return
         d=QFileDialog.getExistingDirectory(self,"Escolha destino em outro disco físico")
         if not d:return

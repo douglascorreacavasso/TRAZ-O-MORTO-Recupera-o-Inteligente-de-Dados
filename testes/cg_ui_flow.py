@@ -24,6 +24,8 @@ def main():
         with patch("programa.cgsecurity.available",return_value=True), patch("programa.cgsecurity.run_engine",side_effect=command), patch.object(QFileDialog,"getExistingDirectory",return_value=str(dest)),patch.object(QMessageBox,"question",return_value=QMessageBox.StandardButton.Yes):
             w.cg_photo.trigger();wait(app,w)
             assert not w.scan_failed and "PhotoRec: 1" in w.status.text(),w.status.text()
+            assert len(w.rows)==1 and w.rows[0].engine=="PhotoRec"
+            w.table.selectRow(0);app.processEvents();assert not w.save.isEnabled()
             assert w.grab().save(str(out/"07-photorec-interface-mock.png"))
             w.cg_test.trigger();wait(app,w)
             assert not w.scan_failed and "TestDisk: 0" in w.status.text(),w.status.text()
