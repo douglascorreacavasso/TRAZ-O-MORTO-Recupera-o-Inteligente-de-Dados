@@ -42,7 +42,7 @@ class TSKIntegrationTests(unittest.TestCase):
         with patch("programa.tsk.run",return_value=b"known bytes"):
             result=recover(self.p,c,self.dest)
             out=Path(result["path"])
-            self.assertEqual(out.parent,self.dest)
+            self.assertTrue(out.parent.samefile(self.dest))
             self.assertEqual(out.suffix,".bin")
             self.assertEqual(out.read_bytes(),b"known bytes")
             self.assertEqual(result["sha256"],c.sha256)
