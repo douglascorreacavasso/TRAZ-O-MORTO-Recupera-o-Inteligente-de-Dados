@@ -26,3 +26,8 @@
 - Mantém os quatro motores anteriores e o CLI TSK, rejeita metadados de inode inválidos, extração alterada e sobrescrita.
 - 23 testes de núcleo, dois fluxos Qt locais aprovados (TSK simulado). CI Linux com teste TSK real de exclusão e recuperação FAT16; Windows com regressão e TSK simulado. Resultados remotos pendentes.
 - Sem instalador, sem homologação física.
+
+## 0.1.0-alpha.6 candidata — 20/12/2026
+- Integra PhotoRec (PNG/JPEG) e TestDisk (diagnóstico somente) em imagem de volume copiada para destino confirmado; hash de origem, cópia e resultados, deduplicação, limites e cancelamento.
+- CLI e menu contextual Qt; 30 testes locais e 3 fluxos Qt aprovados. CI Linux executa TSK/PhotoRec/TestDisk reais; Windows cobre regressão e orquestração simulada.
+- Alpha.5 preservada em commit 0014786332b541f12bf609ea294c4c84b65e8a1b. Sem instalador ou homologação física.
