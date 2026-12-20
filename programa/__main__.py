@@ -175,5 +175,15 @@ class Window(QWidget):
         else:e.accept()
 
 def main():
-    app=QApplication(sys.argv);app.setApplicationName("TRAZ DE VOLTA");app.setWindowIcon(QIcon(str(ROOT/"assets/tom.svg")));window=Window();window.show();sys.exit(app.exec())
+    app=QApplication(sys.argv);app.setApplicationName("TRAZ DE VOLTA");app.setWindowIcon(QIcon(str(ROOT/"assets/tom.svg")));window=Window();window.show()
+    if "--smoke-test" in sys.argv:
+        try:
+            report=Path(sys.argv[sys.argv.index("--smoke-test")+1]).resolve()
+            app.processEvents()
+            assert not window.start.isEnabled() and not window.windowIcon().isNull()
+            if not window.grab().save(str(report)):raise RuntimeError("Captura falhou")
+            window.close();sys.exit(0)
+        except Exception:
+            window.close();sys.exit(1)
+    sys.exit(app.exec())
 if __name__=="__main__":main()

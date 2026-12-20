@@ -7,3 +7,8 @@ dist/
 *.raw
 *.dd
 *.tompart
+packaging/tom.ico
+packaging/tom-icon.png
+evidencias-ci/
+evidencias-instalador/
+*.spec

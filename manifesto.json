@@ -7,7 +7,7 @@
     "Windows x64"
   ],
   "entrada_dev": "python -m programa",
-  "instalador": null,
+  "instalador": "workflow Windows installer candidate (candidato, validar CI)",
   "homologacao": "pendente",
   "rede": "desativada por padrão",
   "licenca": "pendente"

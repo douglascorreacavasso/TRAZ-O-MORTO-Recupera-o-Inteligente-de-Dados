@@ -6,3 +6,5 @@
 - Rollback: Alpha.5 permanece no histórico, main não alterada, PR #1.
 - CI Linux push 50648805980 (primeira candidata c384297): 30/30, TSK real e CGSecurity real aprovados. PhotoRec recuperou PROVA.PNG (573 bytes, SHA-256 0604151139cf53828ab52aaa3904729a92f836544353be7019407f197923720a) e PROVA.JPG (5730 bytes, SHA-256 78145a017b86776489478b59edcdc1c94b4259e80606b8d5d878bf7cbf5ac831); TestDisk diagnosticou FAT; imagem preservada.
 - Refinamento de UI: resultados PhotoRec já exportados aparecem na tabela com proveniência e tooltip de caminho; não são enviados novamente a um recuperador. Fluxos Qt locais reexecutados (passaram).
+
+- Pacote Windows candidato: Inno Setup, PyInstaller, ícone ICO produzido do SVG original, teste de instalação/reinstalação/desinstalação e captura instalada via CI. Sem atualização automática, assinatura ou homologação física.

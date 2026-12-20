@@ -1,0 +1,81 @@
+name: Windows installer candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/fundacao-01]
+    paths:
+      - 'packaging/**'
+      - 'programa/**'
+      - 'assets/**'
+      - '.github/workflows/windows-installer.yml'
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt "PyInstaller>=6.11,<7"
+      - run: python -m unittest discover -s testes -v
+      - name: Generate original ICO
+        run: python packaging/make_icon.py
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Build executable
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name TRAZ-DE-VOLTA --icon packaging/tom.ico --add-data "assets;assets" --paths . packaging/launcher.py
+      - run: python packaging/notices.py
+      - name: Compile Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup install failed" }
+          }
+          & $iscc packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Install, smoke, reinstall and uninstall
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $setup = (Resolve-Path 'dist/installer/TRAZ-DE-VOLTA-Alpha6-Setup-x64.exe').Path
+          $dir = Join-Path $env:RUNNER_TEMP "tom-installed"
+          $evidence = Join-Path (Get-Location) "evidencias-instalador"
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          function Install-Tom([string]$stage) {
+            $log = Join-Path $evidence "$stage.log"
+            $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=`"$dir`"","/LOG=`"$log`"") -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Setup failed: $($p.ExitCode)" }
+            if (!(Test-Path (Join-Path $dir 'TRAZ-DE-VOLTA.exe'))) { throw "Missing executable" }
+          }
+          function Smoke-Tom([string]$stage) {
+            $png = Join-Path $evidence "$stage.png"
+            $p = Start-Process -FilePath (Join-Path $dir 'TRAZ-DE-VOLTA.exe') -ArgumentList @('--smoke-test',"`"$png`"") -Wait -PassThru
+            if ($p.ExitCode -ne 0 -or !(Test-Path $png)) { throw "Smoke failed: $($p.ExitCode)" }
+          }
+          Install-Tom "01-install"
+          Smoke-Tom "02-installed"
+          $sentinel = Join-Path $dir "user-preserved.txt"
+          Set-Content $sentinel "preserve this user file"
+          Install-Tom "03-reinstall"
+          if ((Get-Content $sentinel) -ne "preserve this user file") { throw "Reinstall lost user file" }
+          Smoke-Tom "04-reinstalled"
+          $uninstall = Get-ChildItem $dir -Filter 'unins*.exe' | Select-Object -First 1
+          $p = Start-Process -FilePath $uninstall.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path (Join-Path $dir 'TRAZ-DE-VOLTA.exe'))) { throw "Uninstall failed" }
+          if (!(Test-Path $sentinel)) { throw "Uninstall removed unrelated user data" }
+          Get-FileHash $setup -Algorithm SHA256 | Format-List | Out-File (Join-Path $evidence 'SHA256.txt')
+          Write-Output "Install, same-version reinstall, installed UI smoke and uninstall passed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRAZ-DE-VOLTA-Alpha6-Setup-x64
+          path: dist/installer/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-instalador
+          path: evidencias-instalador/
