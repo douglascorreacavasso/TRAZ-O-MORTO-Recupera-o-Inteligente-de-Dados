@@ -1,0 +1,30 @@
+test_changed_source_rejected (test_core.Core.test_changed_source_rejected) ... ok
+test_corrupt_and_cancel (test_core.Core.test_corrupt_and_cancel) ... ok
+test_scan_boundary_restore_and_no_overwrite (test_core.Core.test_scan_boundary_restore_and_no_overwrite) ... ok
+test_active (test_exfat.ExfatTests.test_active) ... ok
+test_allocated (test_exfat.ExfatTests.test_allocated) ... ok
+test_bad_checksum (test_exfat.ExfatTests.test_bad_checksum) ... ok
+test_deleted (test_exfat.ExfatTests.test_deleted) ... ok
+test_allocated_rejected (test_fat.FATTests.test_allocated_rejected) ... ok
+test_fat16 (test_fat.FATTests.test_fat16) ... ok
+test_fat32 (test_fat.FATTests.test_fat32) ... ok
+test_second_fat_conflict (test_fat.FATTests.test_second_fat_conflict) ... ok
+test_unknown (test_fat.FATTests.test_unknown) ... ok
+test_allocated (test_ntfs.NTFS.test_allocated) ... ok
+test_corrupt_usa (test_ntfs.NTFS.test_corrupt_usa) ... ok
+test_resident (test_ntfs.NTFS.test_resident) ... ok
+test_cancellation_before_first_probe (test_tsk.TSKIntegrationTests.test_cancellation_before_first_probe) ... ok
+test_changed_extraction_rejected (test_tsk.TSKIntegrationTests.test_changed_extraction_rejected) ... ok
+test_changed_source_rejected (test_tsk.TSKIntegrationTests.test_changed_source_rejected) ... ok
+test_probe_limits_and_failed_probes (test_tsk.TSKIntegrationTests.test_probe_limits_and_failed_probes) ... ok
+test_scan_recover_hash_and_safe_name (test_tsk.TSKIntegrationTests.test_scan_recover_hash_and_safe_name) ... ok
+test_subprocess_timeout_and_output_limit (test_tsk.TSKIntegrationTests.test_subprocess_timeout_and_output_limit) ... ok
+test_extract (test_tsk.TSKTests.test_extract) ... ok
+test_list (test_tsk.TSKTests.test_list) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.217s
+
+OK
+UI flow and source preservation passed
+TSK Qt orchestration passed (mocked external command)

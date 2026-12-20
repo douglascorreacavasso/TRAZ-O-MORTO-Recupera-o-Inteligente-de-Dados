@@ -1,7 +1,29 @@
-# TRAZ DE VOLTA — Recuperação inteligente de dados
-
-Nome de apresentação adotado nesta rodada: TRAZ DE VOLTA (projeto anteriormente planejado como TRAZ O MORTO). Repositório original preservado.
-
-Aplicação desktop local em desenvolvimento; Windows x64 como primeiro alvo. Não há versão final nem instalador homologado. Não instale na mídia a recuperar.
-
+# TRAZ O MORTO — Traz de volta
+**TRAZ DE VOLTA · Recuperação inteligente de dados** — nome de apresentação provisório conforme a última orientação; repositório original preservado.
 Autor e idealizador: Douglas Corrêa Cavasso.
+
+Aplicação desktop local Windows x64, alpha 0.1.0-alpha.6. Fluxo único: escolher unidade ou imagem → varrer → selecionar → recuperar em destino seguro. Ferramentas contextuais, não um painel de 36 bancadas na abertura.
+
+## Executar para desenvolvimento
+Python 3.11/3.12: `python -m pip install -r requirements.txt`; `python -m programa`. Testes: `python -m unittest discover -s testes -v`.
+Primeiro teste com imagens de disco artificiais. A leitura direta de volumes Windows é experimental e depende de administrador, alinhamento e identificação dos discos físicos; não homologada em máquina real. Não instale nem execute a partir da mídia de origem. Para mídia com falha física, pare e trabalhe sobre uma imagem criada por especialista. Não é possível recuperar bytes sobrescritos ou descartados por TRIM.
+Nesta alpha: recuperação candidata FAT16/FAT32 da raiz de volume (nome curto parcial, somente clusters livres em todas as FATs, hipótese contígua); carving PNG/JPEG como varredura adicional ou fallback para imagem sem FAT reconhecida. Limite de 32 MiB/arquivo e 2.000 candidatos por varredura. NTFS experimental: apenas arquivos residentes sem nome de fluxo, registros apagados na primeira extensão da MFT, com validação USA; sem dados não residentes, partições, FAT12, subpastas FAT ou nomes longos FAT. exFAT experimental: raiz, entrada apagada com checksum reconstruído, stream contíguo, bitmap livre, uma FAT; rejeita geometria/boot inconsistentes. Carving também encontra arquivos existentes, não comprova exclusão. Resultados não significam identidade comprovada. TSK, PhotoRec e TestDisk opcionais na interface; sem IA integrada. Tema Necromante: vidro azul abissal, verde espectral, ametista e prata; ícone SVG original. Nenhum instalador publicado.
+[Arquitetura e etapas](documentos/ARQUITETURA.md) · [Protocolo universal](https://github.com/douglascorreacavasso/DOCUMENTA-O-BASE/blob/main/PROTOCOLO.md) · [PTSA](https://github.com/douglascorreacavasso/DOCUMENTA-O-BASE/blob/main/PTSA_PROTOCOLO_V1.0.md).
+
+## Rodada 05 — adaptador TSK experimental
+Instale os binários oficiais de https://github.com/sleuthkit/sleuthkit/releases e adicione fls e icat ao PATH. Somente imagens regulares: `python -m programa.tsk disco.img` lista entradas; `python -m programa.tsk disco.img --inode 42 --destination D:\recuperados --confirm-separate-disk` exporta bytes em .bin. Confirme outro disco físico antes de executar. Limites de tempo e tamanho monitorados, sem shell; não é sandbox. 
+
+### Alpha.5 candidata — integração gráfica do TSK
+Após a varredura inicial de uma imagem regular de volume, clique em **Investigar com TSK**. O aplicativo usa `fls` para identificar entradas apagadas e `icat` para examinar bytes; a lista mostra nome, inode, tamanho e motor. Se os binários oficiais não estiverem no PATH, o motor nativo continua disponível. Não há suporte a imagens completas particionadas/segmentadas nem dispositivos físicos pelo adaptador.
+Exportação exclusiva em .bin; revisão de SHA-256 e identificação da imagem entre análise e recuperação. A identidade do conteúdo original, anterior à exclusão, não está comprovada. Limites: 128 sondagens, 32 MiB por arquivo, orçamento 128 MiB e 120 s na análise; cancelamento cooperativo e encerramento de processo. Não é sandbox; utilize somente imagens offline autorizadas e protegidas, binários confiáveis e destino em outra mídia física. Não há pré-visualização ou execução dos arquivos exportados.
+
+Regressão local: 23 testes aprovados, fluxo Qt nativo e fluxo Qt TSK com subprocesso simulado aprovados. A CI Linux foi configurada para instalar Sleuth Kit, criar uma imagem FAT16 real via mkfs.vfat/mtools, excluir um arquivo controlado, recuperar via interface e comparar bytes/hash e origem. A CI Windows cobre regressão e interface simulada. A execução do TSK real e a homologação Windows/Linux ainda devem ser confirmadas nos logs da CI.
+Referências: [fls](https://sleuthkit.org/sleuthkit/man/fls.html), [icat](https://sleuthkit.org/sleuthkit/man/icat.html).
+
+### Alpha.6 candidata — PhotoRec / TestDisk
+Após varrer imagem regular, use o menu **PhotoRec / TestDisk**. Selecione um destino em mídia física distinta da origem. PhotoRec faz carving experimental de PNG/JPEG sobre imagem de volume (não comprova que o arquivo estava apagado); valida decodificação, deduplica por SHA-256 e exporta em .bin com relatório JSON em pasta exclusiva. TestDisk executa apenas listagem diagnóstica, sem reconstrução ou escrita de partição. Ambos usam cópia temporária privada em destino autorizado, verificando SHA-256 da origem e cópia; não recebem dispositivo físico nem caminho da imagem original. Limites iniciais: imagem 512 MiB, saída 128 MiB/256 arquivos mais auxiliares, 120 s no processo, limite individual 32 MiB, sem sandbox de SO. Não use em mídia física danificada. Instale ferramentas oficiais do [CGSecurity](https://www.cgsecurity.org/) no PATH. Motor nativo funciona sem elas.
+CLI: `python -m programa.cgsecurity photorec volume.img pasta --confirm-separate-disk` ou substitua photorec por testdisk. Somente PNG/JPEG na etapa PhotoRec; TestDisk diagnóstico, sem reparação. [Documentação dos comandos](https://www.cgsecurity.org/testdisk_doc/scripted_run.html).
+Teste local: 30 testes, Qt nativo, Qt TSK e Qt CGSecurity (binários simulados). CI Linux deve confirmar executáveis reais; Windows confirma regressão e fluxo de interface com simulação dos novos motores. Sem instalador homologado ou mídia física.
+
+### Instalador Windows em validação
+O workflow **Windows installer candidate** compila o executável com PyInstaller (ícone próprio) e um instalador Inno Setup x64 sem dependência externa de Python. Os motores TSK/CGSecurity continuam opcionais e não são distribuídos no EXE. O CI verifica instalação, abertura real da interface, reinstalação da mesma versão preservando arquivo não pertencente ao programa e desinstalação. Disponibilidade sujeita à conclusão do workflow. Sem assinatura de código, sem atualização automática, sem homologação física e sem revisão jurídica de distribuição concluída. Não instale na mídia original.

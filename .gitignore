@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.img
+*.raw
+*.dd
+*.tompart
+packaging/tom.ico
+packaging/tom-icon.png
+evidencias-ci/
+evidencias-instalador/
+*.spec

@@ -1,0 +1,14 @@
+{
+  "nome": "TRAZ DE VOLTA",
+  "identidade_repositorio": "TRAZ O MORTO",
+  "versao": "0.1.0-alpha.6",
+  "modalidade": "desktop-local",
+  "plataformas_alvo": [
+    "Windows x64"
+  ],
+  "entrada_dev": "python -m programa",
+  "instalador": "workflow Windows installer candidate (candidato, validar CI)",
+  "homologacao": "pendente",
+  "rede": "desativada por padrão",
+  "licenca": "pendente"
+}
