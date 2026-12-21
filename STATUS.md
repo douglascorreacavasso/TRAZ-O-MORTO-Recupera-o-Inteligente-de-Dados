@@ -18,7 +18,7 @@ Backup imediato sem exigir refatoração para o primeiro commit.
 <!-- EXECUCAO-2026-12-21 -->
 ## Execução 21/12/2026
 
-- ALERTA: o repo tem só 1–2 arquivos (README). O código NÃO está no GitHub nem neste clone — risco nº 1. Copiar o código para esta pasta e dar push (etapa 1).
+- Código ONLINE fora da main: branch `dev/fundacao-01` (39 arquivos, 24 .py, 20/12) + PR #1 aberto. Falta só fazer merge do PR #1 na main.
 
 ---
 Plano mestre: `DOCUMENTA-O-BASE/PLANO-MELHORIAS-2026-12.md`
