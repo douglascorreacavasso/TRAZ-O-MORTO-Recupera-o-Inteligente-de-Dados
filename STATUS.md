@@ -19,6 +19,7 @@ Backup imediato sem exigir refatoração para o primeiro commit.
 ## Execução 21/12/2026
 
 - Código ONLINE fora da main: branch `dev/fundacao-01` (39 arquivos, 24 .py, 20/12) + PR #1 aberto. Falta só fazer merge do PR #1 na main.
+- Também está no repo MOTRIZ-Fabrica-de-Motores (`motores/...`), junto com os outros motores.
 
 ---
 Plano mestre: `DOCUMENTA-O-BASE/PLANO-MELHORIAS-2026-12.md`
