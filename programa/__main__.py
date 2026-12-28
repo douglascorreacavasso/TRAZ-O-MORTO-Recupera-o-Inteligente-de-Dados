@@ -1,5 +1,9 @@
 import sys, os, threading
 from pathlib import Path
+if __name__ == '__main__' and '--synthetic-cain' in sys.argv:
+    from .cain_fixture import main as fixture_main
+    fixture_main(sys.argv[sys.argv.index('--synthetic-cain')+1:])
+    raise SystemExit(0)
 from PySide6.QtCore import Qt,QThread,Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QComboBox,QFileDialog,QProgressBar,QTableWidget,QTableWidgetItem,QHeaderView,QMessageBox,QAbstractItemView,QLineEdit,QFrame,QMenu)
@@ -89,9 +93,16 @@ class Window(QWidget):
         self.cg_test=self.cg_menu.addAction("TestDisk — diagnóstico de partições")
         self.cg_photo.triggered.connect(lambda:self.cg_scan("photorec"))
         self.cg_test.triggered.connect(lambda:self.cg_scan("testdisk"))
-        self.cg.setMenu(self.cg_menu);actions.addStretch()
+        self.cg.setMenu(self.cg_menu);self.cain_fixture=QPushButton("Bancada CAIN (sintetica)");self.cain_fixture.clicked.connect(self.run_cain_fixture);actions.addWidget(self.cain_fixture);actions.addStretch()
         self.save=QPushButton("Recuperar selecionados");self.save.setObjectName("primary");self.save.clicked.connect(self.save_files);self.save.hide();self.save.setEnabled(False);actions.addWidget(self.save);main.addLayout(actions)
         self.setStyleSheet(STYLE)
+    def run_cain_fixture(self):
+        if self.worker:return
+        from .cain_fixture import benchmark
+        profile=Path(os.environ.get("LOCALAPPDATA",str(Path.home()))) / "TRAZ-DE-VOLTA" / "synthetic.cain-fixture.sqlite"
+        profile.parent.mkdir(parents=True,exist_ok=True)
+        r=benchmark(17,'split',profile)
+        QMessageBox.information(self,"CAIN - simulacao",f"Fixture gerada em memoria. Baseline: {r['baseline_exact']}; CAIN: {r['status']}. Nenhum disco acessado.")
     def mousePressEvent(self,e):
         if e.button()==Qt.MouseButton.LeftButton and e.position().y()<82:
             if self.windowHandle():self.windowHandle().startSystemMove()
@@ -175,6 +186,9 @@ class Window(QWidget):
         else:e.accept()
 
 def main():
+    if '--synthetic-cain' in sys.argv:
+        from .cain_fixture import main as fixture_main
+        return fixture_main(sys.argv[sys.argv.index('--synthetic-cain')+1:])
     app=QApplication(sys.argv);app.setApplicationName("TRAZ DE VOLTA");app.setWindowIcon(QIcon(str(ROOT/"assets/tom.svg")));window=Window();window.show()
     if "--smoke-test" in sys.argv:
         try:

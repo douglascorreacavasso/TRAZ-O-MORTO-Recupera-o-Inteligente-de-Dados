@@ -1,0 +1,9 @@
+# CAIN Studio R24 — bancada sintética alpha.7
+
+O fluxo de recuperação original não foi substituído. A nova bancada é acessível pelo botão dedicado e por `python -m programa --synthetic-cain --mode split --seed 17`. Ela cria internamente um PNG sintético pequeno em memória. Nenhum disco, volume, arquivo externo ou mídia original é recebido. O modo CLI termina antes da interface e da enumeração de discos. O resultado contém somente evidências JSON, não os dados da imagem.
+
+O scanner original é executado primeiro. Somente na ausência de correspondência exata a bancada CAIN R24 experimenta combinações limitadas aos dois blocos conhecidos da fixture (ordem e separador sintético); verifica decodificação e SHA-256 contra o original, nunca declara bytes sobrescritos recuperados. Não há aplicação da bancada às mídias do usuário.
+
+O perfil SQLite explicitamente dedicado registra recibos deduplicados, grafo de aprendizagem CAIN R17 e estado inicial da MLP experimental, com oito descritores e rótulos objetivos. Não compartilha memória com a recuperação normal. O modelo neural permanece em cold start, sem treinamento validado, sem promoção de decisão e sem alegação de aprendizado generalizado. Node.js 22 é necessário para a ponte R24; indisponibilidade conserva o resultado original.
+
+Validação local: 5/5 testes novos (entrada CLI, controle, recuperação sintética exata em seis casos de três sementes independentes, três negativos por sobrescrita, persistência/isolamento, fallback); 3/3 regressões do núcleo com arquivos artificiais. A fonte em memória é imutável. O perfil reaberto preservou o estado inicial da MLP e os oito recibos (dois positivos, seis negativos) em dois ciclos. Nenhuma instalação existente identificada; executável empacotado e interface física não homologados localmente. O workflow de CI separado inclui smoke da entrada sintética congelada.
