@@ -2,7 +2,7 @@
 **TRAZ DE VOLTA · Recuperação inteligente de dados** — nome de apresentação provisório conforme a última orientação; repositório original preservado.
 Autor e idealizador: Douglas Corrêa Cavasso.
 
-Aplicação desktop local Windows x64, alpha 0.1.0-alpha.6. Fluxo único: escolher unidade ou imagem → varrer → selecionar → recuperar em destino seguro. Ferramentas contextuais, não um painel de 36 bancadas na abertura.
+Aplicação desktop local Windows x64, alpha 0.1.0-alpha.7 (candidata; bancada sintética CAIN). Fluxo único: escolher unidade ou imagem → varrer → selecionar → recuperar em destino seguro. Ferramentas contextuais, não um painel de 36 bancadas na abertura.
 
 ## Executar para desenvolvimento
 Python 3.11/3.12: `python -m pip install -r requirements.txt`; `python -m programa`. Testes: `python -m unittest discover -s testes -v`.
@@ -27,3 +27,6 @@ Teste local: 30 testes, Qt nativo, Qt TSK e Qt CGSecurity (binários simulados).
 
 ### Instalador Windows em validação
 O workflow **Windows installer candidate** compila o executável com PyInstaller (ícone próprio) e um instalador Inno Setup x64 sem dependência externa de Python. Os motores TSK/CGSecurity continuam opcionais e não são distribuídos no EXE. O CI verifica instalação, abertura real da interface, reinstalação da mesma versão preservando arquivo não pertencente ao programa e desinstalação. Disponibilidade sujeita à conclusão do workflow. Sem assinatura de código, sem atualização automática, sem homologação física e sem revisão jurídica de distribuição concluída. Não instale na mídia original.
+
+### CAIN Studio R24 — bancada sintética alpha.7
+[Escopo, validação e isolamento](documentos/CAIN-R24-FIXTURES.md).

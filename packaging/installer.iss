@@ -1,6 +1,6 @@
 #define MyAppName "TRAZ DE VOLTA"
-#define MyAppVersion "0.1.0-alpha.6"
-#define MyAppNumeric "0.1.0.6"
+#define MyAppVersion "0.1.0-alpha.7"
+#define MyAppNumeric "0.1.0.7"
 #define MyAppPublisher "Douglas Corrêa Cavasso"
 #define MyAppExeName "TRAZ-DE-VOLTA.exe"
 [Setup]
